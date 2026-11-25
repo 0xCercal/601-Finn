@@ -58,7 +58,11 @@ export const depositosDaCaixinha = (e: Estado, metaId: string, mes?: string) =>
 export const saldoDaCaixinha = (e: Estado, m: Meta) => m.guardado + depositosDaCaixinha(e, m.id)
 
 /** Contas que existem no mês: as recorrentes e os lançamentos avulsos daquele mês. */
-export const contasDoMes = (e: Estado, mes: string) => e.contas.filter((c) => !c.mes || c.mes === mes)
+/** Contas que existem no mês: avulsas daquele mês e recorrentes dentro do período, menos os meses pulados. */
+export const contaNoMes = (c: Conta, mes: string) =>
+  c.mes ? c.mes === mes : (!c.inicio || mes >= c.inicio) && (!c.fim || mes <= c.fim) && !c.pulados?.includes(mes)
+
+export const contasDoMes = (e: Estado, mes: string) => e.contas.filter((c) => contaNoMes(c, mes))
 
 /**
  * Mês da fatura em que cai uma compra feita em `data` ('AAAA-MM-DD').

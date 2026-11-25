@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import {
   excluirCartao, excluirCompra, excluirConta, excluirGasto, excluirMeta, hojeISO, mesAtual, novoId, salvarCartao, salvarCompra, salvarConta,
-  salvarGasto, salvarMeta, useEstado,
+  salvarGasto, salvarMeta, somaMes, useEstado,
   type Cartao, type Compra, type Conta, type Forma, type Gasto, type Meta, type Quem,
 } from './store'
 import { depositosDaCaixinha, mesDaFatura, valorNoMes } from './calc'
@@ -22,6 +22,10 @@ export function ContaForm({ conta, mes, onFechar }: { conta: Conta | null; mes: 
   const [pagador, setPagador] = useState<Conta['pagador']>(conta?.pagador ?? 'eu')
   const [conjunta, setConjunta] = useState(conta?.conjunta ?? false)
   const [moradia, setMoradia] = useState(conta?.moradia ?? false)
+  // conta nova começa no mês aberto na tela; conta antiga sem início continua valendo desde sempre
+  const [inicio, setInicio] = useState(conta ? conta.inicio ?? '' : mes)
+  const [fim, setFim] = useState(conta?.fim ?? '')
+  const [excluindo, setExcluindo] = useState(false)
   const esteMes = nomeDoMes(mes)
   const nomeDe = (q: Quem) => (q === 'eu' ? e.nomeEu : e.nomePar)
 
@@ -46,7 +50,13 @@ export function ContaForm({ conta, mes, onFechar }: { conta: Conta | null; mes: 
       // lançamento avulso guarda o mês em que existe; conta recorrente guarda os valores por mês
       ...(avulsa
         ? { mes: conta?.mes ?? mes }
-        : { ...(variavel ? { variavel: true } : {}), ...(Object.keys(ajustes).length ? { ajustes } : {}) }),
+        : {
+            ...(variavel ? { variavel: true } : {}),
+            ...(Object.keys(ajustes).length ? { ajustes } : {}),
+            ...(inicio ? { inicio } : {}),
+            ...(fim ? { fim } : {}),
+            ...(conta?.pulados?.length ? { pulados: conta.pulados } : {}),
+          }),
     })
     onFechar()
   }
@@ -86,6 +96,21 @@ export function ContaForm({ conta, mes, onFechar }: { conta: Conta | null; mes: 
             />
           </Campo>
         )}
+        {!avulsa && (
+          <div className="duas">
+            <Campo rotulo="Começa em">
+              <input type="month" value={inicio} onChange={(ev) => setInicio(ev.target.value)} />
+            </Campo>
+            <Campo rotulo="Termina em (opcional)">
+              <input type="month" value={fim} min={inicio || undefined} onChange={(ev) => setFim(ev.target.value)} />
+            </Campo>
+          </div>
+        )}
+        {!avulsa && conta?.pulados?.length ? (
+          <p className="apoio espaco">
+            Fora de: {conta.pulados.slice().sort().map((m) => nomeDoMes(m, 'short') + '/' + m.slice(2, 4)).join(', ')}.
+          </p>
+        ) : null}
         {!avulsa && variavel && (
           <p className="apoio espaco">Nos meses sem valor informado, o app usa a média dos últimos 3 meses informados (ou a estimativa, no começo).</p>
         )}
@@ -126,14 +151,40 @@ export function ContaForm({ conta, mes, onFechar }: { conta: Conta | null; mes: 
         <label className="marcar">
           <input type="checkbox" checked={moradia} onChange={(ev) => setMoradia(ev.target.checked)} /> Conta de moradia (aluguel, condomínio, luz…)
         </label>
-        <footer>
-          {conta && (
-            <button type="button" className="botao perigo" onClick={() => { excluirConta(conta.id); onFechar() }}>
-              {conta.mes ? 'Excluir' : 'Excluir de todos os meses'}
+        {conta && !conta.mes && excluindo ? (
+          <div className="excluir-opcoes">
+            <p>Excluir esta conta de quais meses?</p>
+            <button type="button" className="botao perigo" onClick={() => { salvarConta({ ...conta, pulados: [...new Set([...(conta.pulados ?? []), mes])] }); onFechar() }}>
+              Só de {esteMes}
             </button>
-          )}
-          <button type="submit" className="botao primario">Salvar</button>
-        </footer>
+            <button
+              type="button"
+              className="botao perigo"
+              onClick={() => {
+                // termina no mês anterior; se nem chegou a começar, some de vez
+                const ultimo = somaMes(mes, -1)
+                if (conta.inicio && ultimo < conta.inicio) excluirConta(conta.id)
+                else salvarConta({ ...conta, fim: ultimo })
+                onFechar()
+              }}
+            >
+              De {esteMes} em diante
+            </button>
+            <button type="button" className="botao perigo" onClick={() => { excluirConta(conta.id); onFechar() }}>
+              De todos os meses
+            </button>
+            <button type="button" className="botao leve" onClick={() => setExcluindo(false)}>Cancelar</button>
+          </div>
+        ) : (
+          <footer>
+            {conta && (
+              <button type="button" className="botao perigo" onClick={() => (conta.mes ? (excluirConta(conta.id), onFechar()) : setExcluindo(true))}>
+                Excluir
+              </button>
+            )}
+            <button type="submit" className="botao primario">Salvar</button>
+          </footer>
+        )}
       </form>
     </Modal>
   )

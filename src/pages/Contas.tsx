@@ -58,6 +58,8 @@ export function Contas({ mes, onEditar }: { mes: string; onEditar: (c: Conta | '
                   )}
                   dia {String(c.dia).padStart(2, '0')}
                   {c.mes && ' · só este mês'}
+                  {!c.mes && c.inicio && mes === c.inicio && ' · começa este mês'}
+                  {!c.mes && c.fim && mes === c.fim && ' · último mês'}
                   {c.variavel && (estimado ? ' · estimado' : ' · valor do mês informado')}
                   {!c.variavel && c.ajustes?.[mes] !== undefined && ' · valor ajustado neste mês'}
                 </small>

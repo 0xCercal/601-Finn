@@ -587,3 +587,9 @@ summary:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; bor
 /* Editar de cada caixinha: cinza com texto escuro, sem competir com o Guardar */
 .botoes-azuis .meta header .botao.leve { background: var(--campo); color: var(--texto); }
 .botoes-azuis .meta header .botao.leve:hover { background: var(--cinza); }
+
+/* ---------- excluir conta: escolher o alcance ---------- */
+.excluir-opcoes { display: grid; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--linha); }
+.excluir-opcoes p { font-weight: 600; margin-bottom: 2px; }
+.excluir-opcoes .botao { width: 100%; justify-content: center; background: color-mix(in srgb, var(--rosa) 8%, var(--cartao)); }
+.excluir-opcoes .botao.leve { background: var(--cartao); }

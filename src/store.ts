@@ -24,6 +24,12 @@ export interface Conta {
   divisao?: 'meio' | Quem
   /** conta meio a meio paga por conta conjunta: cada um paga a própria metade, sem acerto entre os dois */
   conjunta?: boolean
+  /** conta recorrente: primeiro mês em que vale ('AAAA-MM'); sem isso, vale desde sempre */
+  inicio?: string
+  /** conta recorrente: último mês em que vale ('AAAA-MM'); sem isso, não acaba */
+  fim?: string
+  /** meses em que a conta recorrente não entra (excluída só daquele mês) */
+  pulados?: string[]
   /** o valor muda todo mês (luz, gás): o padrão é só estimativa até informar o valor do mês */
   variavel?: boolean
   /** categoria escolhida para esta conta (senão: Moradia se for de moradia, ou pelo nome) */
