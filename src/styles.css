@@ -593,3 +593,5 @@ summary:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; bor
 .excluir-opcoes p { font-weight: 600; margin-bottom: 2px; }
 .excluir-opcoes .botao { width: 100%; justify-content: center; background: color-mix(in srgb, var(--rosa) 8%, var(--cartao)); }
 .excluir-opcoes .botao.leve { background: var(--cartao); }
+
+.data-compra { font-weight: 600; color: var(--texto); margin-right: 6px; font-variant-numeric: tabular-nums; }

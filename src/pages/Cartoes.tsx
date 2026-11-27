@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { faturaDoMes, limiteLivre } from '../calc'
+import { dataDaCompra, faturaDoMes, limiteLivre } from '../calc'
 import { CartaoForm, CompraForm } from '../forms'
 import { ImportarFatura } from '../Importar'
 import { ChipCategoria, EscolherCategoria, type AlvoCategoria } from '../PainelCategorias'
@@ -64,11 +64,15 @@ export function Cartoes({ mes }: { mes: string }) {
                 </div>
               </div>
               <ul className="lista simples">
-                {f.parcelas.map((p) => (
+                {[...f.parcelas]
+                  // por data da compra; as sem data vão para o fim
+                  .sort((a, b) => (dataDaCompra(a.compra) ?? '9').localeCompare(dataDaCompra(b.compra) ?? '9'))
+                  .map((p) => (
                   <li key={p.compra.id} className="clicavel" onClick={() => setCompra({ cartaoId: c.id, compra: p.compra })}>
                     <span className="nome">
                       {p.compra.descricao}
                       <small>
+                        {dataDaCompra(p.compra) && <span className="data-compra">{dataDaCompra(p.compra)!.slice(8, 10)}/{dataDaCompra(p.compra)!.slice(5, 7)}</span>}
                         {p.compra.parcelas > 1 ? `parcela ${p.n} de ${p.compra.parcelas}` : p.valor < 0 ? 'crédito' : 'à vista'}
                         {p.compra.origem && ' · importada'}
                       </small>

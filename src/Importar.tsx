@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { mesDaFatura } from './calc'
 import { categoriaDe, NOMES_CATEGORIA } from './categorias'
 import { lerArquivoFatura, paraCompras, type Lancamento } from './leitorFatura'
-import { importarCompras, novoId, useEstado, type Cartao } from './store'
+import { importarCompras, novoId, preencherDatas, useEstado, type Cartao } from './store'
 import { brl, Campo, Modal, nomeDoMes } from './ui'
 
 const TAMANHO_MAXIMO = 2 * 1024 * 1024
@@ -58,6 +58,11 @@ export function ImportarFatura({ cartao, mes, onFechar }: { cartao: Cartao; mes:
       setLancs(l)
       // a fatura é a do vencimento seguinte à última compra do arquivo
       const ultima = l.filter((x) => x.valor > 0).map((x) => x.data).sort().pop()
+      // compras deste arquivo já importadas antes sem data ganham a data agora
+      const mesArquivo = ultima ? mesDaFatura(ultima, cartao.diaVence) : faturaMes
+      const porOrigem: Record<string, string> = {}
+      for (const c of paraCompras(l, mesArquivo, existentes)) if (c.aviso === 'importado' && c.compra.origem) porOrigem[c.compra.origem] = c.lanc.data
+      preencherDatas(cartao.id, porOrigem)
       if (ultima) {
         setFaturaMes(mesDaFatura(ultima, cartao.diaVence))
         setSugerido(true)

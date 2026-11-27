@@ -60,6 +60,8 @@ export interface Compra {
   mes: string
   /** chave do lançamento importado de uma fatura, para não importar duas vezes */
   origem?: string
+  /** dia em que a compra foi feita ('AAAA-MM-DD') */
+  data?: string
   /** categoria escolhida só para esta compra (senão vale a regra ou a automática) */
   categoria?: Categoria
 }
@@ -319,6 +321,18 @@ export const excluirCartao = (id: string) =>
 
 export const salvarCompra = (c: Compra) => alterar((e) => ({ ...e, compras: gravar(e.compras, c) }))
 /** Adiciona compras importadas de uma fatura; opcionalmente zera os "outros gastos" daquele mês. */
+/** Completa a data das compras importadas que ainda não têm (chave de importação → data). */
+export function preencherDatas(cartaoId: string, porOrigem: Record<string, string>) {
+  const falta = lerEstado().compras.some((c) => c.cartaoId === cartaoId && !c.data && c.origem && porOrigem[c.origem])
+  if (!falta) return
+  alterar((e) => ({
+    ...e,
+    compras: e.compras.map((c) =>
+      c.cartaoId === cartaoId && !c.data && c.origem && porOrigem[c.origem] ? { ...c, data: porOrigem[c.origem] } : c,
+    ),
+  }))
+}
+
 export function importarCompras(cartaoId: string, novas: Compra[], zerarOutrosEm?: string) {
   alterar((e) => ({
     ...e,

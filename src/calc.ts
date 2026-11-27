@@ -81,6 +81,16 @@ export function mesDaFatura(data: string, diaVence: number) {
   return `${limite.getFullYear()}-${String(limite.getMonth() + 2).padStart(2, '0')}`
 }
 
+/**
+ * Dia da compra ('AAAA-MM-DD'). Compras à vista importadas antes deste campo existir
+ * guardam a data no começo da chave de importação ("2026-11-03|padaria|18.50").
+ */
+export function dataDaCompra(c: Compra) {
+  if (c.data) return c.data
+  const o = c.origem
+  return o && o[4] === '-' && o[7] === '-' && o[10] === '|' ? o.slice(0, 10) : undefined
+}
+
 /** Parcela de uma compra que cai na fatura do mês, ou null se não cai nenhuma. */
 export function parcelaNoMes(c: Compra, mes: string) {
   const d = difMeses(c.mes, mes)

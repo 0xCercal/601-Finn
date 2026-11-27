@@ -4,7 +4,7 @@ import {
   salvarGasto, salvarMeta, somaMes, useEstado,
   type Cartao, type Compra, type Conta, type Forma, type Gasto, type Meta, type Quem,
 } from './store'
-import { depositosDaCaixinha, mesDaFatura, valorNoMes } from './calc'
+import { dataDaCompra, depositosDaCaixinha, mesDaFatura, valorNoMes } from './calc'
 import { brl, Campo, lerValor, Modal, nomeDoMes, paraCampo } from './ui'
 
 const diaValido = (txt: string) => Math.min(31, Math.max(1, parseInt(txt) || 1))
@@ -287,12 +287,22 @@ export function CompraForm({ compra, cartaoId, mes, onFechar }: { compra: Compra
   const diaVence = cartoes.find((c) => c.id === (compra?.cartaoId ?? cartaoId))?.diaVence ?? 10
   // compra feita hoje cai na próxima fatura; vendo outro mês, usa a fatura daquele mês
   const [primeira, setPrimeira] = useState(compra?.mes ?? (mes === mesAtual() ? mesDaFatura(hojeISO(), diaVence) : mes))
+  const [dataCompra, setDataCompra] = useState(compra ? dataDaCompra(compra) ?? '' : mes === mesAtual() ? hojeISO() : '')
   const n = Math.min(48, Math.max(1, parseInt(parcelas) || 1))
 
   function enviar(ev: FormEvent) {
     ev.preventDefault()
     if (!descricao.trim() || !primeira) return
-    salvarCompra({ id: compra?.id ?? novoId(), cartaoId: compra?.cartaoId ?? cartaoId, descricao: descricao.trim(), valor: lerValor(valor), parcelas: n, mes: primeira })
+    salvarCompra({
+      ...compra,
+      id: compra?.id ?? novoId(),
+      cartaoId: compra?.cartaoId ?? cartaoId,
+      descricao: descricao.trim(),
+      valor: lerValor(valor),
+      parcelas: n,
+      mes: primeira,
+      ...(dataCompra ? { data: dataCompra } : {}),
+    })
     onFechar()
   }
 
@@ -310,6 +320,17 @@ export function CompraForm({ compra, cartaoId, mes, onFechar }: { compra: Compra
             <input value={parcelas} onChange={(ev) => setParcelas(ev.target.value)} inputMode="numeric" />
           </Campo>
         </div>
+        <Campo rotulo="Data da compra">
+          <input
+            type="date"
+            value={dataCompra}
+            onChange={(ev) => {
+              setDataCompra(ev.target.value)
+              // compra nova: a fatura acompanha a data escolhida
+              if (!compra && ev.target.value) setPrimeira(mesDaFatura(ev.target.value, diaVence))
+            }}
+          />
+        </Campo>
         <Campo rotulo="Fatura da primeira parcela">
           <input type="month" value={primeira} onChange={(ev) => setPrimeira(ev.target.value)} required />
         </Campo>

@@ -151,6 +151,6 @@ export function paraCompras(lancs: Lancamento[], faturaMes: string, existentes: 
       aviso = 'manual'
     }
 
-    return { lanc, compra: { ...compra, origem }, parcela: p ? { n: p.n, total: p.total } : undefined, aviso }
+    return { lanc, compra: { ...compra, origem, data: lanc.data }, parcela: p ? { n: p.n, total: p.total } : undefined, aviso }
   })
 }

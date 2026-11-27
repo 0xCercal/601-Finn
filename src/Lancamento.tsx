@@ -104,6 +104,7 @@ export function LancamentoRapido({ pedido, mes, onFechar }: { pedido: PedidoLanc
         valor,
         parcelas,
         mes: mesFatura,
+        data,
         ...cat,
       })
       avisar(`${brl(valor)} no ${cartao.nome}${parcelas > 1 ? ` em ${parcelas}x` : ''} · fatura de ${nomeDoMes(mesFatura)}`)
